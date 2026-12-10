@@ -283,13 +283,18 @@ fn common_dir(git: &Path) -> PathBuf {
 }
 
 fn main() {
-    // Arke runs on Windows only for now: say so up front. On other systems the platform layer is
-    // stand-ins that answer "unsupported" (`platform/unported.rs`), enough for CI to check that
-    // shared code builds there, not for an app that works. `ARKE_UNPORTED=1` builds it anyway.
+    // Arke runs on Windows, and Linux is being ported (the linux-port branch of this fork). On
+    // other systems the platform layer is stand-ins that answer "unsupported"
+    // (`platform/unported.rs`), enough for CI to check that shared code builds there, not for an
+    // app that works. `ARKE_UNPORTED=1` builds it anyway.
     println!("cargo:rerun-if-env-changed=ARKE_UNPORTED");
-    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows")
-        && std::env::var_os("ARKE_UNPORTED").is_none()
-    {
+    let target_os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
+    if target_os == "linux" {
+        println!(
+            "cargo::warning=The Linux port is a work in progress: much of what talks to the \
+             system (Recycle Bin, icons, opening files, drives, the disk index) isn't there yet."
+        );
+    } else if target_os != "windows" && std::env::var_os("ARKE_UNPORTED").is_none() {
         println!(
             "cargo::error=Arke builds for Windows only for now. See \"Will there be a Linux or \
              macOS version?\" in the README: https://github.com/Koimsurai/Arke#faq"
