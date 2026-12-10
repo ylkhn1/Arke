@@ -45,6 +45,12 @@ thiserror.workspace = true
 flate2.workspace = true
 foldhash = "0.2"
 
+# gpui_platform takes gpui_linux without its default features, which leaves it with no display
+# server at all: every window then opens on the headless platform and never shows. Wayland and
+# X11 have to be asked for.
+[target.'cfg(target_os = "linux")'.dependencies]
+gpui_platform = { workspace = true, features = ["wayland", "x11"] }
+
 # Arke is Windows-only for now; on other targets build.rs stops with a clear message instead of
 # these failing to build (#57).
 [target.'cfg(windows)'.dependencies]
